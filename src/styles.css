@@ -3319,6 +3319,18 @@ body:has(.imp-toast) .zalo-support {
   margin-bottom: var(--space-3);
 }
 
+.ann-modal-heading { position: sticky; top: -24px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; background: var(--color-surface); }
+.ann-modal-heading h2 { margin: 0; }
+.ann-close { flex-shrink: 0; }
+.creator-modal { width: min(980px, 100%); }
+.creator-modal .creator-page { gap: 16px; }
+.creator-modal .creator-letter { padding: 16px 20px; }
+.creator-modal .creator-columns { gap: 16px; }
+.creator-modal .creator-columns .card { padding: 20px; }
+.creator-modal .creator-transfer { gap: 12px; }
+.creator-modal .creator-qr { width: 160px; }
+.creator-modal .modal-actions { margin-top: 16px; }
+
 .ann-modal .ann-body {
   margin-bottom: var(--space-5);
 }

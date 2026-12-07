@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { DISMISS_STORAGE_KEY, dismissedIds, loginKey, pendingModals, withDismissed } from '../lib/announcements.js';
+import { CREATOR_ANNOUNCEMENT, DISMISS_STORAGE_KEY, dismissedIds, loginKey, pendingModals, withDismissed } from '../lib/announcements.js';
 import Markdown from './Markdown.jsx';
+import CreatorPage from './CreatorPage.jsx';
 
 function readStore() {
   try {
@@ -22,17 +23,20 @@ function writeStore(value) {
 
 /** Tải thông báo đang hiệu lực; trả về modal chưa đóng + thẻ cột trái/phải. */
 export function useAnnouncements() {
-  const { user } = useAuth();
+  const { user, settings } = useAuth();
   const login = loginKey(user);
   const [items, setItems] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const [dismissed, setDismissed] = useState(() => dismissedIds(readStore(), login));
 
   useEffect(() => {
     // Thông báo không bắt buộc: lỗi mạng thì bỏ qua, không chặn người dùng làm việc.
-    api.get('/announcements').then((d) => setItems(d.items)).catch(() => {});
+    api.get('/announcements').then((d) => setItems(d.items)).catch(() => {}).finally(() => setLoaded(true));
   }, []);
 
-  const modals = pendingModals(items, dismissed);
+  // Chờ tải xong để không mở hai hộp thoại nối tiếp ngoài ý muốn khi mạng chậm.
+  const modalItems = settings?.creator ? [CREATOR_ANNOUNCEMENT, ...items] : items;
+  const modals = loaded ? pendingModals(modalItems, dismissed) : [];
   const dismissModals = useCallback(() => {
     const ids = modals.map((a) => a.id);
     writeStore(withDismissed(readStore(), login, ids));
@@ -53,25 +57,51 @@ const toneClass = (a) => `tone-${a.tone.toLowerCase()}`;
 export function AnnouncementModal({ items, onClose }) {
   const [index, setIndex] = useState(0);
   const primaryRef = useRef(null);
-  useEffect(() => primaryRef.current?.focus(), [index]);
+  const dialogRef = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const open = items.length > 0;
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    if (!open) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [open]);
+  useEffect(() => {
+    if (open) primaryRef.current?.focus();
+  }, [index, open]);
   if (!items.length) return null;
   const a = items[Math.min(index, items.length - 1)];
   const last = index >= items.length - 1;
+  const creator = a.id === CREATOR_ANNOUNCEMENT.id;
+  function trapFocus(e) {
+    if (e.key !== 'Tab') return;
+    const controls = dialogRef.current.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]');
+    const first = controls[0];
+    const lastControl = controls[controls.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastControl?.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastControl) { e.preventDefault(); first?.focus(); }
+  }
   return (
     <div className="modal-backdrop">
-      <div className={`modal ann-modal ${toneClass(a)}`} role="dialog" aria-modal="true" aria-labelledby="ann-title">
+      <div ref={dialogRef} className={`modal ann-modal ${toneClass(a)}${creator ? ' creator-modal' : ''}`} role="dialog" aria-modal="true" aria-labelledby="ann-title" onKeyDown={trapFocus}>
+        <div className="ann-modal-heading">
+          <h2 id="ann-title">{a.title}</h2>
+          <button ref={primaryRef} type="button" className="btn ann-close" onClick={onClose} aria-label="Đóng thông báo">Đóng <span aria-hidden="true">×</span></button>
+        </div>
         {items.length > 1 && <p className="ann-count">Thông báo {index + 1}/{items.length}</p>}
-        <h2 id="ann-title">{a.title}</h2>
-        <div className="ann-body"><Markdown source={a.body} /></div>
+        <div className="ann-body">{creator ? <CreatorPage compact /> : <Markdown source={a.body} />}</div>
         <div className="modal-actions">
           {index > 0 && <button type="button" className="btn" onClick={() => setIndex(index - 1)}>Quay lại</button>}
-          <button ref={primaryRef} type="button" className="btn btn-primary" onClick={last ? onClose : () => setIndex(index + 1)}>
-            {last ? 'Đã hiểu' : 'Xem tiếp'}
+          <button type="button" className="btn btn-primary" onClick={last ? onClose : () => setIndex(index + 1)}>
+            {last ? 'Đóng thông báo' : 'Xem tiếp'}
           </button>
         </div>
       </div>

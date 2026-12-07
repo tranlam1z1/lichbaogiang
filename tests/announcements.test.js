@@ -1,13 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { dismissedIds, loginKey, pendingModals, withDismissed } from '../src/lib/announcements.js';
+import { CREATOR_ANNOUNCEMENT, dismissedIds, loginKey, pendingModals, withDismissed } from '../src/lib/announcements.js';
 
 const items = [
   { id: 1, placement: 'MODAL' },
   { id: 2, placement: 'LEFT' },
   { id: 3, placement: 'MODAL' },
 ];
+
+test('liên hệ và ủng hộ: đóng một lần, tải lại vẫn ẩn, đăng nhập mới hiện lại', () => {
+  const login = loginKey({ id: 5, lastLoginAt: 'A' });
+  const all = [CREATOR_ANNOUNCEMENT, ...items];
+  assert.equal(pendingModals(all, [])[0], CREATOR_ANNOUNCEMENT);
+  const raw = withDismissed(null, login, [CREATOR_ANNOUNCEMENT.id]);
+  assert.deepEqual(pendingModals(all, dismissedIds(raw, login)).map((a) => a.id), [1, 3]);
+  const nextLogin = loginKey({ id: 5, lastLoginAt: 'B' });
+  assert.equal(pendingModals(all, dismissedIds(raw, nextLogin))[0], CREATOR_ANNOUNCEMENT);
+  assert.equal(pendingModals(all, dismissedIds(raw, loginKey({ id: 6, lastLoginAt: 'A' })))[0], CREATOR_ANNOUNCEMENT);
+});
 
 test('modal đã đóng không hiện lại trong cùng lần đăng nhập', () => {
   const login = loginKey({ id: 5, lastLoginAt: '2026-11-10T08:00:00.000Z' });

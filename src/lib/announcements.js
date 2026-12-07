@@ -3,6 +3,14 @@
 
 export const DISMISS_STORAGE_KEY = 'announcements:dismissed';
 
+// Id dạng chuỗi để không trùng id số của thông báo do quản trị viên tạo.
+export const CREATOR_ANNOUNCEMENT = {
+  id: 'creator-contact-donation',
+  title: 'Kết nối, góp ý và đồng hành',
+  placement: 'MODAL',
+  tone: 'INFO',
+};
+
 /** Mốc nhận diện lần đăng nhập hiện tại của người dùng. */
 export const loginKey = (user) => `${user?.id ?? ''}:${user?.lastLoginAt ?? ''}`;
 
