@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CREATOR_ANNOUNCEMENT, dismissedIds, loginKey, pendingModals, withDismissed } from '../src/lib/announcements.js';
+import { createCreatorNoticeState, dismissedIds, loginKey, pendingModals, withDismissed } from '../src/lib/announcements.js';
 
 const items = [
   { id: 1, placement: 'MODAL' },
@@ -9,15 +9,29 @@ const items = [
   { id: 3, placement: 'MODAL' },
 ];
 
-test('liên hệ và ủng hộ: đóng một lần, tải lại vẫn ẩn, đăng nhập mới hiện lại', () => {
+test('liên hệ: đóng rồi chuyển mục vẫn ẩn, tải lại trang thì hiện', () => {
   const login = loginKey({ id: 5, lastLoginAt: 'A' });
-  const all = [CREATOR_ANNOUNCEMENT, ...items];
-  assert.equal(pendingModals(all, [])[0], CREATOR_ANNOUNCEMENT);
-  const raw = withDismissed(null, login, [CREATOR_ANNOUNCEMENT.id]);
-  assert.deepEqual(pendingModals(all, dismissedIds(raw, login)).map((a) => a.id), [1, 3]);
-  const nextLogin = loginKey({ id: 5, lastLoginAt: 'B' });
-  assert.equal(pendingModals(all, dismissedIds(raw, nextLogin))[0], CREATOR_ANNOUNCEMENT);
-  assert.equal(pendingModals(all, dismissedIds(raw, loginKey({ id: 6, lastLoginAt: 'A' })))[0], CREATOR_ANNOUNCEMENT);
+  const page = createCreatorNoticeState();
+  const profile = { announcementEnabled: true };
+  assert.equal(page.shouldShow(profile, login), true);
+  page.dismiss(login);
+  assert.equal(page.shouldShow(profile, login), false);
+  assert.equal(page.shouldShow({ ...profile, name: 'Đã cập nhật' }, login), false);
+  // Một lần tải mới tạo lại trạng thái, dù người dùng chưa đăng xuất.
+  const reloadedPage = createCreatorNoticeState();
+  assert.equal(reloadedPage.shouldShow(profile, login), true);
+  assert.equal(page.shouldShow(profile, loginKey({ id: 5, lastLoginAt: 'B' })), true);
+});
+
+test('liên hệ: tắt thì không hiện, bật thì hiện, hồ sơ cũ mặc định bật', () => {
+  const page = createCreatorNoticeState();
+  assert.equal(page.shouldShow(null, '5:A'), false);
+  assert.equal(page.shouldShow({ announcementEnabled: false }, '5:A'), false);
+  assert.equal(page.shouldShow({ announcementEnabled: true }, '5:A'), true);
+  assert.equal(page.shouldShow({ name: 'Hồ sơ cũ' }, '5:A'), true);
+  page.dismiss('5:A');
+  assert.equal(page.shouldShow({ announcementEnabled: false }, '5:A'), false);
+  assert.equal(page.shouldShow({ announcementEnabled: true }, '5:A'), false);
 });
 
 test('modal đã đóng không hiện lại trong cùng lần đăng nhập', () => {

@@ -1,4 +1,5 @@
 export const CREATOR_DEFAULTS = {
+  announcementEnabled: true,
   name: '',
   phone: '',
   email: '',
@@ -11,6 +12,11 @@ export function validateCreator(input) {
   const errors = {};
   for (const key of Object.keys(CREATOR_DEFAULTS)) {
     const raw = input?.[key];
+    if (key === 'announcementEnabled') {
+      values[key] = raw === undefined ? CREATOR_DEFAULTS[key] : raw;
+      if (typeof values[key] !== 'boolean') errors[key] = 'Trạng thái thông báo phải là bật hoặc tắt.';
+      continue;
+    }
     values[key] = typeof raw === 'string' ? raw.trim() : '';
     if (typeof raw !== 'string' || values[key].length > (key === 'introduction' ? 3000 : 200)) {
       errors[key] = 'Thông tin không hợp lệ hoặc quá dài.';

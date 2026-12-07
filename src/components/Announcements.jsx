@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { CREATOR_ANNOUNCEMENT, DISMISS_STORAGE_KEY, dismissedIds, loginKey, pendingModals, withDismissed } from '../lib/announcements.js';
+import { CREATOR_ANNOUNCEMENT, creatorNoticeForPage, DISMISS_STORAGE_KEY, dismissedIds, loginKey, pendingModals, withDismissed } from '../lib/announcements.js';
 import Markdown from './Markdown.jsx';
 import CreatorPage from './CreatorPage.jsx';
 
@@ -35,10 +35,11 @@ export function useAnnouncements() {
   }, []);
 
   // Chờ tải xong để không mở hai hộp thoại nối tiếp ngoài ý muốn khi mạng chậm.
-  const modalItems = settings?.creator ? [CREATOR_ANNOUNCEMENT, ...items] : items;
-  const modals = loaded ? pendingModals(modalItems, dismissed) : [];
+  const creatorModals = creatorNoticeForPage.shouldShow(settings?.creator, login) ? [CREATOR_ANNOUNCEMENT] : [];
+  const modals = loaded ? [...creatorModals, ...pendingModals(items, dismissed)] : [];
   const dismissModals = useCallback(() => {
-    const ids = modals.map((a) => a.id);
+    if (modals.some((a) => a.id === CREATOR_ANNOUNCEMENT.id)) creatorNoticeForPage.dismiss(login);
+    const ids = modals.filter((a) => a.id !== CREATOR_ANNOUNCEMENT.id).map((a) => a.id);
     writeStore(withDismissed(readStore(), login, ids));
     setDismissed((prev) => [...prev, ...ids]);
   }, [modals, login]);
@@ -53,7 +54,7 @@ export function useAnnouncements() {
 
 const toneClass = (a) => `tone-${a.tone.toLowerCase()}`;
 
-/** Modal giữa màn hình; nhiều thông báo thì lật từng cái. Đóng = đã xem trong lần đăng nhập này. */
+/** Modal dùng chung: liên hệ nhớ trong lần tải trang, thông báo quản trị nhớ theo lần đăng nhập. */
 export function AnnouncementModal({ items, onClose }) {
   const [index, setIndex] = useState(0);
   const primaryRef = useRef(null);

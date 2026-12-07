@@ -11,6 +11,17 @@ export const CREATOR_ANNOUNCEMENT = {
   tone: 'INFO',
 };
 
+/** Trạng thái chỉ sống trong lần tải trang, giữ nguyên khi đổi mục/route. */
+export function createCreatorNoticeState() {
+  const closedLogins = new Set();
+  return {
+    shouldShow: (profile, login) => Boolean(profile) && profile.announcementEnabled !== false && !closedLogins.has(login),
+    dismiss: (login) => closedLogins.add(login),
+  };
+}
+
+export const creatorNoticeForPage = createCreatorNoticeState();
+
 /** Mốc nhận diện lần đăng nhập hiện tại của người dùng. */
 export const loginKey = (user) => `${user?.id ?? ''}:${user?.lastLoginAt ?? ''}`;
 

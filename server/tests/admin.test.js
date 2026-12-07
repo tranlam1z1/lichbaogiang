@@ -47,6 +47,24 @@ test('thông tin liên hệ lưu trong quản trị, công khai cùng QR ngân h
   await admin('PUT', '/admin/creator', { values: initial.body.values });
 });
 
+test('bật/tắt thông báo liên hệ: lưu trạng thái, trả công khai, kiểm tra kiểu dữ liệu', async () => {
+  const initial = (await admin('GET', '/admin/creator')).body.values;
+  for (const announcementEnabled of [false, true]) {
+    const values = { ...initial, announcementEnabled };
+    assert.equal((await admin('PUT', '/admin/creator', { values })).status, 200);
+    assert.equal((await admin('GET', '/admin/creator')).body.values.announcementEnabled, announcementEnabled);
+    assert.equal((await client(srv.base)('GET', '/settings/public')).body.creator.announcementEnabled, announcementEnabled);
+  }
+  const bad = await admin('PUT', '/admin/creator', { values: { ...initial, announcementEnabled: 'false' } });
+  assert.equal(bad.status, 400);
+  assert.ok(bad.body.errors.announcementEnabled);
+  // Hồ sơ cũ trong database chưa có công tắc được bổ sung mặc định, không mất nội dung.
+  const { announcementEnabled, ...legacy } = initial;
+  await prisma.setting.update({ where: { key: 'creatorProfile' }, data: { value: JSON.stringify(legacy) } });
+  assert.deepEqual((await admin('GET', '/admin/creator')).body.values, { ...legacy, announcementEnabled: true });
+  await admin('PUT', '/admin/creator', { values: initial });
+});
+
 test('người thường và khách bị chặn ở mọi API /admin', async () => {
   const u = await newUser(31);
   for (const [method, path] of [

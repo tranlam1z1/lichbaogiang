@@ -2,9 +2,11 @@
 
 Người dùng mở mục **Liên hệ & ủng hộ** trên thanh điều hướng, hoặc nút cùng tên ở đầu trang Hướng dẫn.
 
-Thông báo này cũng tự mở khi vào trang kế hoạch sau khi đăng nhập. Có thể đóng bằng nút **Đóng** ở đầu hộp thoại, **Đóng thông báo** ở cuối hoặc phím **Esc**. Sau khi đóng, thông báo không hiện lại khi tải trang, đổi mục hay quay lại trang trong cùng lần đăng nhập trên trình duyệt đó. Đăng xuất rồi đăng nhập lại sẽ hiện lại. Trình duyệt cần cho phép lưu trữ cục bộ để nhớ trạng thái đóng qua các lần tải trang. Nội dung và QR dùng chung với mục Liên hệ & ủng hộ.
+Trong **Quản trị → Cài đặt → Thông báo, liên hệ và ủng hộ**, dùng công tắc **Bật thông báo liên hệ và ủng hộ khi vào website**, rồi nhấn **Lưu cài đặt liên hệ**. Mặc định bật để giữ cách hiển thị hiện có. Tắt công tắc chỉ ẩn hộp thông báo tự động; mục Liên hệ & ủng hộ vẫn truy cập được.
 
-Để cập nhật nội dung, đăng nhập tài khoản quản trị → **Cài đặt** → **Thông báo, liên hệ và ủng hộ**. Có thể sửa họ tên, điện thoại/Zalo, email, đường dẫn Facebook và lời giới thiệu. Nhấn **Lưu thông tin liên hệ**; dữ liệu lưu trong database và có hiệu lực khi người dùng tải lại trang hoặc quay lại tab trình duyệt. Không cần build lại website.
+Khi bật, thông báo tự mở khi vào trang kế hoạch sau khi đăng nhập và mỗi lần tải lại trang. Có thể đóng bằng nút **Đóng** ở đầu hộp thoại, **Đóng thông báo** ở cuối hoặc phím **Esc**. Sau khi đóng, thông báo không hiện lại khi chuyển mục hoặc quay lại trang kế hoạch trong cùng lần tải trang. Nội dung và QR dùng chung với mục Liên hệ & ủng hộ. Các thông báo khác do quản trị viên tạo vẫn giữ cơ chế nhớ theo lần đăng nhập.
+
+Để cập nhật nội dung, đăng nhập tài khoản quản trị → **Cài đặt** → **Thông báo, liên hệ và ủng hộ**. Có thể sửa họ tên, điện thoại/Zalo, email, đường dẫn Facebook và lời giới thiệu. Nhấn **Lưu cài đặt liên hệ**; dữ liệu lưu trong database và có hiệu lực khi người dùng tải lại trang hoặc quay lại tab trình duyệt. Không cần build lại website.
 
 Email và Facebook để trống sẽ không hiển thị. Điện thoại để trống sẽ dùng `VITE_ZALO_PHONE` đang cấu hình cho nút hỗ trợ; nếu cả hai đều trống thì ẩn điện thoại và Zalo.
 
