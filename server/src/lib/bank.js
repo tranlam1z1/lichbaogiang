@@ -17,9 +17,21 @@ export const sepayApiKey = (env.SEPAY_WEBHOOK_API_KEY || '').trim();
 export const autoTopUpEnabled = bankConfigured && Boolean(sepayApiKey);
 
 export function vietQrUrl(amountVnd, content) {
-  const params = new URLSearchParams({ amount: String(amountVnd), addInfo: content, accountName: bank.accountName });
+  const params = new URLSearchParams({ ...(amountVnd != null && { amount: String(amountVnd) }), addInfo: content, accountName: bank.accountName });
   const path = [bank.bankId, bank.accountNo, bank.qrTemplate].map(encodeURIComponent).join('-');
   return `https://img.vietqr.io/image/${path}.png?${params}`;
+}
+
+/** Donate tự nguyện: không ấn định số tiền, không tạo yêu cầu nạp điểm. */
+export function donationInfo() {
+  if (!bankConfigured) return null;
+  return {
+    bankName: bank.bankName || bank.bankId,
+    accountNo: bank.accountNo,
+    accountName: bank.accountName,
+    content: 'UNG HO PHAT TRIEN',
+    qrUrl: vietQrUrl(null, 'UNG HO PHAT TRIEN'),
+  };
 }
 
 /** Thông tin chuyển khoản gửi về frontend cho một yêu cầu nạp. */

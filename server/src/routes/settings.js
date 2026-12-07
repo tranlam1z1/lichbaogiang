@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { autoTopUpEnabled, bank, bankConfigured } from '../lib/bank.js';
+import { autoTopUpEnabled, bank, bankConfigured, donationInfo } from '../lib/bank.js';
+import { getCreator } from '../services/creator.js';
 import { getSettings } from '../services/settings.js';
 
 export const settingsRouter = Router();
@@ -8,6 +9,8 @@ export const settingsRouter = Router();
 settingsRouter.get('/public', async (req, res) => {
   const s = await getSettings();
   res.json({
+    creator: await getCreator(),
+    donation: donationInfo(),
     freeExportsForNewUser: s.freeExportsForNewUser,
     pointsForNewUser: s.pointsForNewUser,
     pointsPerExport: s.pointsPerExport,

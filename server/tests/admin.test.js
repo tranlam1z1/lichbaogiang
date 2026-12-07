@@ -27,6 +27,26 @@ after(async () => {
   await prisma.$disconnect();
 });
 
+test('thông tin liên hệ lưu trong quản trị, công khai cùng QR ngân hàng hiện có', async () => {
+  const initial = await admin('GET', '/admin/creator');
+  const values = { ...initial.body.values, name: 'Thầy An', email: 'thayan@example.com', phone: '0912345678', facebook: 'https://www.facebook.com/thayan' };
+  assert.equal((await admin('PUT', '/admin/creator', { values })).status, 200);
+  const publicData = (await client(srv.base)('GET', '/settings/public')).body;
+  assert.deepEqual(publicData.creator, values);
+  assert.equal(publicData.donation.accountNo, process.env.BANK_ACCOUNT_NO);
+  assert.equal(publicData.donation.accountName, process.env.BANK_ACCOUNT_NAME);
+  const qr = new URL(publicData.donation.qrUrl);
+  assert.equal(qr.searchParams.has('amount'), false);
+  assert.equal(qr.searchParams.get('addInfo'), 'UNG HO PHAT TRIEN');
+  assert.ok(!qr.searchParams.get('addInfo').includes('KHBD'));
+  const bad = await admin('PUT', '/admin/creator', { values: { ...values, facebook: 'javascript:alert(1)', email: 'invalid' } });
+  assert.equal(bad.status, 400);
+  assert.ok(bad.body.errors.facebook);
+  assert.ok(bad.body.errors.email);
+  assert.deepEqual((await admin('GET', '/admin/creator')).body.values, values);
+  await admin('PUT', '/admin/creator', { values: initial.body.values });
+});
+
 test('người thường và khách bị chặn ở mọi API /admin', async () => {
   const u = await newUser(31);
   for (const [method, path] of [
@@ -34,6 +54,8 @@ test('người thường và khách bị chặn ở mọi API /admin', async () 
     ['GET', '/admin/users'],
     ['POST', `/admin/users/${u.id}/points`],
     ['PUT', '/admin/settings'],
+    ['GET', '/admin/creator'],
+    ['PUT', '/admin/creator'],
   ]) {
     assert.equal((await u.call(method, path, method === 'GET' ? undefined : {})).status, 403, path);
     assert.equal((await client(srv.base)(method, path, method === 'GET' ? undefined : {})).status, 401, path);

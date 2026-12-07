@@ -5,6 +5,7 @@ import { formatVnd } from '../../../shared/validation.js';
 import { exportCost } from '../../../shared/pricing.js';
 import { formatDateTime } from '../account/AccountLayout.jsx';
 import AdminLayout from './AdminLayout.jsx';
+import CreatorSettings from './CreatorSettings.jsx';
 
 const ORDER = ['freeExportsForNewUser', 'pointsForNewUser', 'pointsPerExport', 'pointsPerExtraWeek', 'pointsPerLessonPlanExport', 'topupUnitVnd', 'pointsPerUnit'];
 
@@ -55,6 +56,7 @@ export default function AdminSettings() {
 
   return (
     <AdminLayout title="Cài đặt">
+      <CreatorSettings />
       <section className="card">
         <h2>Lượt xuất file và điểm</h2>
         {!defs ? (

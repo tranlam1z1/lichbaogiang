@@ -14,9 +14,19 @@ import { adminPpctRouter } from '../ppct.js';
 import { TOPUP_STATUSES, publicTopUp } from '../topups.js';
 import { TRANSACTION_TYPES, publicTransaction, userBrief, userFilter } from './shared.js';
 import { usersRouter } from './users.js';
+import { getCreator, saveCreator } from '../../services/creator.js';
+import { validateCreator } from '../../../../shared/creator.js';
 
 export const adminRouter = Router();
 adminRouter.use(requireAdmin);
+
+adminRouter.get('/creator', async (req, res) => res.json({ values: await getCreator() }));
+adminRouter.put('/creator', async (req, res) => {
+  const { values, errors } = validateCreator(req.body?.values);
+  if (Object.keys(errors).length) throw validationError(errors);
+  await saveCreator(values, req.user.id);
+  res.json({ values });
+});
 
 // ---------- Tổng quan ----------
 adminRouter.get('/stats', async (req, res) => {

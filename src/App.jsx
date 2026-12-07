@@ -10,6 +10,7 @@ import PlanSwitcher from './components/PlanSwitcher.jsx';
 import UserBar from './components/UserBar.jsx';
 import SaveStatus from './components/SaveStatus.jsx';
 import ZaloSupport from './components/ZaloSupport.jsx';
+import CreatorPage from './components/CreatorPage.jsx';
 import { AnnouncementModal, AnnouncementSide, AnnouncementStrip, useAnnouncements } from './components/Announcements.jsx';
 
 const TABS = [
@@ -21,6 +22,7 @@ const TABS = [
   { id: 'lessons', label: 'Báo giảng', short: 'Báo giảng', icon: '✎' },
   { id: 'plans', label: 'Kho giáo án', short: 'Giáo án', icon: '▤' },
   { id: 'ppct', label: 'Phân phối chương trình', short: 'PPCT', icon: '☰' },
+  { id: 'creator', label: 'Liên hệ & ủng hộ', short: 'Đồng hành', icon: '♡' },
 ];
 
 export default function App() {
@@ -66,6 +68,8 @@ export default function App() {
         <AnnouncementSide side="left" items={announcements.left} />
         <main className="page">
           <AnnouncementStrip items={[...announcements.left, ...announcements.right]} />
+          {tab === 'help' && <aside className="creator-invite"><div><strong>Cùng xây dựng những công cụ hữu ích cho thầy cô</strong><p>Góp ý, kết nối làm website, phần mềm hoặc mời tôi một ly cà phê.</p></div><button type="button" className="btn" onClick={() => dispatch({ type: 'SET_TAB', tab: 'creator' })}>Liên hệ & ủng hộ <span aria-hidden="true">↗</span></button></aside>}
+          {tab === 'creator' && <CreatorPage />}
           {tab === 'help' && <HelpPage />}
           {tab === 'lessons' && <LessonsPage />}
           {tab === 'plans' && <LessonPlansPage />}

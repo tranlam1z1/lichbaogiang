@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { client, prisma, startServer, validUser } from './helpers.js';
+import { CREATOR_DEFAULTS } from '../../shared/creator.js';
 
 const { approveTopUp, rejectTopUp, REFUND_WINDOW_MS } = await import('../src/services/points.js');
 
@@ -173,6 +174,14 @@ test('nạp điểm: từ chối cần lý do, hủy yêu cầu, tối đa 3 yê
 test('cài đặt công khai', async () => {
   const r = await client(srv.base)('GET', '/settings/public');
   assert.deepEqual(r.body, {
+    creator: CREATOR_DEFAULTS,
+    donation: {
+      bankName: 'Vietcombank',
+      accountNo: '0123456789',
+      accountName: 'NGUYEN VAN A',
+      content: 'UNG HO PHAT TRIEN',
+      qrUrl: 'https://img.vietqr.io/image/970436-0123456789-compact2.png?addInfo=UNG+HO+PHAT+TRIEN&accountName=NGUYEN+VAN+A',
+    },
     freeExportsForNewUser: 5,
     pointsForNewUser: 0,
     pointsPerExport: 5,
